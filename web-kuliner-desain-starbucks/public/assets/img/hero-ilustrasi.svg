@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Ilustrasi meja makan: semangkuk nasi dengan telur mata sapi, sambal, dan es teh">
+  <rect width="800" height="600" fill="#FBF7F2"/>
+  <circle cx="400" cy="300" r="215" fill="#F4EDE5"/>
+  <circle cx="400" cy="300" r="150" fill="#FAE6DA" opacity="0.7"/>
+
+  <!-- uap -->
+  <g stroke="#D3C2B4" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M352 196c-10-16 10-26 0-42s10-26 0-40"/>
+    <path d="M396 180c-10-16 10-26 0-42s10-26 0-40"/>
+    <path d="M440 196c-10-16 10-26 0-42s10-26 0-40"/>
+  </g>
+
+  <!-- mangkuk -->
+  <path d="M236 318h328c0 78-73 138-164 138s-164-60-164-138z" fill="#FFFFFF" stroke="#A9401F" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M236 318h328" stroke="#A9401F" stroke-width="7" stroke-linecap="round"/>
+  <path d="M272 386c26 34 74 54 128 54" stroke="#DA7F5A" stroke-width="6" stroke-linecap="round" fill="none"/>
+
+  <!-- nasi -->
+  <path d="M268 318c0-72 60-118 132-118s132 46 132 118z" fill="#FFFFFF" stroke="#A9401F" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- telur mata sapi -->
+  <ellipse cx="400" cy="296" rx="76" ry="52" fill="#FDF4EE" stroke="#A9401F" stroke-width="7"/>
+  <circle cx="400" cy="296" r="26" fill="#C9552F" stroke="#A9401F" stroke-width="6"/>
+
+  <!-- irisan timun -->
+  <g fill="#F3CCB8" stroke="#A9401F" stroke-width="5">
+    <circle cx="326" cy="300" r="17"/>
+    <circle cx="474" cy="302" r="17"/>
+    <circle cx="452" cy="330" r="14"/>
+  </g>
+
+  <!-- sambal -->
+  <ellipse cx="662" cy="404" rx="62" ry="26" fill="#FFFFFF" stroke="#A9401F" stroke-width="6"/>
+  <path d="M620 400c14-14 34-20 52-16 12 3 22 8 30 16" stroke="#C9552F" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="662" cy="392" rx="34" ry="15" fill="#C9552F" opacity="0.75"/>
+
+  <!-- es teh -->
+  <path d="M148 306h96l-13 128a22 22 0 0 1-22 20h-26a22 22 0 0 1-22-20z" fill="#FFFFFF" stroke="#A9401F" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M160 344h72l-9 88a12 12 0 0 1-12 11h-30a12 12 0 0 1-12-11z" fill="#F3CCB8"/>
+  <g fill="#FFFFFF" stroke="#A9401F" stroke-width="4">
+    <rect x="176" y="356" width="26" height="26" rx="5" transform="rotate(-8 189 369)"/>
+    <rect x="206" y="386" width="24" height="24" rx="5" transform="rotate(12 218 398)"/>
+  </g>
+  <path d="M206 300c-4-30 6-44 20-58" stroke="#A9401F" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <circle cx="172" cy="318" r="15" fill="#FAE6DA" stroke="#A9401F" stroke-width="6"/>
+</svg>
