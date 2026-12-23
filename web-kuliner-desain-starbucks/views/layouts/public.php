@@ -1,8 +1,10 @@
 <?php
 $nav = [
     'beranda' => ['label' => 'Beranda', 'href' => '/'],
+    'tentang' => ['label' => 'Tentang Kami', 'href' => '/#tentang-kami'],
     'pesan' => ['label' => 'Pesan', 'href' => '/pesan'],
-    'ulasan' => ['label' => 'Ulasan', 'href' => '/ulasan'],
+    'ulasan' => ['label' => 'Ulasan', 'href' => '/#ulasan'],
+    'kontak' => ['label' => 'Kontak', 'href' => '/#kontak'],
 ];
 $pengaturan = pengaturan_semua();
 $namaUsaha = $pengaturan['nama_usaha'] !== '' ? $pengaturan['nama_usaha'] : 'Kuliner';
@@ -45,7 +47,12 @@ $ikonTipe = pengaturan_ikon_tipe();
                 <?= logo_mark() ?>
                 <span><?= e($namaUsaha) ?></span>
             </a>
-            <nav aria-label="Navigasi utama">
+            <button class="site-menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-site-menu-toggle>
+                <span class="site-menu-toggle__open"><?= icon('menu') ?></span>
+                <span class="site-menu-toggle__close"><?= icon('x') ?></span>
+                <span data-site-menu-label>Menu</span>
+            </button>
+            <nav class="site-nav-wrap" id="site-nav" aria-label="Navigasi utama" data-site-menu>
                 <ul class="site-nav">
                     <?php foreach ($nav as $kunci => $item): ?>
                         <li>
@@ -68,7 +75,7 @@ $ikonTipe = pengaturan_ikon_tipe();
         <?= $content ?>
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer" id="kontak">
         <?php
         $mapsLink = '';
         if ($pengaturan['maps_embed'] !== '') {

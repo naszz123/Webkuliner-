@@ -5,6 +5,9 @@ function page_home(): void
 {
     $nama = pengaturan('nama_usaha');
     $heroUrl = pengaturan_hero_url();
+    $ringkasanUlasan = db_satu('SELECT AVG(bintang) AS rata, COUNT(*) AS total FROM ulasan');
+    $totalUlasan = (int) ($ringkasanUlasan['total'] ?? 0);
+    $ulasan = db_semua('SELECT nama_pengulas, bintang, isi, created_at FROM ulasan ORDER BY created_at DESC, id DESC LIMIT 6');
     render('public/home', [
         'title' => $nama . ' | Menu Rumah Makan dengan Harga dan Foto',
         'metaDescription' => 'Lihat menu, foto, dan harga ' . $nama . '. Pesan ambil ke tempat atau antar ke rumah, lalu baca ulasan pembeli.',
@@ -14,6 +17,9 @@ function page_home(): void
         'heroUrl' => $heroUrl,
         'namaUsaha' => $nama,
         'produk' => produk_semua(),
+        'ulasan' => $ulasan,
+        'totalUlasan' => $totalUlasan,
+        'rataUlasan' => $totalUlasan > 0 ? (float) $ringkasanUlasan['rata'] : 0.0,
     ]);
 }
 
@@ -280,6 +286,7 @@ function render_review_form(array $old, array $errors, int $status = 200): void
         'errors' => $errors,
         'errorFields' => [
             'nama_pengulas' => 'nama_pengulas',
+            'bintang' => 'bintang',
             'isi' => 'isi',
             'media' => 'foto',
         ],
@@ -288,7 +295,7 @@ function render_review_form(array $old, array $errors, int $status = 200): void
 
 function page_review(): void
 {
-    render_review_form(['nama_pengulas' => '', 'isi' => ''], []);
+    render_review_form(['nama_pengulas' => '', 'bintang' => '', 'isi' => ''], []);
 }
 
 function review_submit(): void
@@ -306,6 +313,8 @@ function review_submit(): void
     $errors = [];
     $nama = input_string('nama_pengulas');
     $isi = input_string('isi');
+    $bintangTeks = input_string('bintang');
+    $bintang = ctype_digit($bintangTeks) ? (int) $bintangTeks : 0;
 
     if (input_string('situs_web') !== '') {
         $errors['umum'] = 'Ulasan tidak dapat diproses.';
@@ -315,6 +324,10 @@ function review_submit(): void
         $errors['nama_pengulas'] = 'Nama wajib diisi.';
     } elseif (mb_strlen($nama) > 100) {
         $errors['nama_pengulas'] = 'Nama maksimal 100 karakter.';
+    }
+
+    if ($bintang < 1 || $bintang > 5) {
+        $errors['bintang'] = 'Pilih bintang dulu ya';
     }
 
     $panjang = mb_strlen($isi);
@@ -397,7 +410,7 @@ function review_submit(): void
         }
     }
 
-    $old = ['nama_pengulas' => $nama, 'isi' => $isi];
+    $old = ['nama_pengulas' => $nama, 'bintang' => $bintangTeks, 'isi' => $isi];
     if ($errors !== []) {
         if ($inginJson) {
             $jawabJson(['ok' => false, 'errors' => $errors, 'message' => (string) reset($errors)], 422);
@@ -451,7 +464,7 @@ function review_submit(): void
     $waktu = date('Y-m-d H:i:s', $sekarang);
     try {
         $pdo->beginTransaction();
-        db_jalankan('INSERT INTO ulasan (nama_pengulas, isi, created_at) VALUES (?, ?, ?)', [$nama, $isi, $waktu]);
+        db_jalankan('INSERT INTO ulasan (nama_pengulas, bintang, isi, created_at) VALUES (?, ?, ?, ?)', [$nama, $bintang, $isi, $waktu]);
         $ulasanId = (int) $pdo->lastInsertId();
         foreach ($mediaRows as $media) {
             db_jalankan(

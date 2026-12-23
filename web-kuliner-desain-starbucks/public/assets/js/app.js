@@ -222,6 +222,26 @@
         const submitLabel = form.querySelector('[data-submit-label]');
         if (!fotoInput || !videoInput || !fotoList || !videoList) return;
 
+        const ratingInputs = Array.from(form.querySelectorAll('[data-rating-input]'));
+        const ratingItems = Array.from(form.querySelectorAll('[data-rating-item]'));
+        const ratingLabel = form.querySelector('[data-rating-label]');
+        const RATING_TEXT = { 1: 'Sangat kurang', 2: 'Kurang', 3: 'Cukup', 4: 'Baik', 5: 'Sangat baik' };
+
+        function bintangTerpilih() {
+            const dipilih = ratingInputs.find((input) => input.checked);
+            return dipilih ? Number(dipilih.value) : 0;
+        }
+
+        function perbaruiRating() {
+            const nilai = bintangTerpilih();
+            ratingItems.forEach((item) => {
+                item.classList.toggle('is-filled', nilai > 0 && Number(item.dataset.ratingItem) <= nilai);
+            });
+            if (ratingLabel) {
+                ratingLabel.textContent = nilai > 0 ? nilai + ' ' + RATING_TEXT[nilai] : 'Pilih bintang';
+            }
+        }
+
         const MAKS_FOTO = 3;
         const MAKS_FOTO_BYTES = 5 * 1024 * 1024;
         const MAKS_VIDEO_BYTES = 50 * 1024 * 1024;
@@ -274,6 +294,18 @@
             teks.textContent = pesan;
             kotak.hidden = pesan === '';
             wrap.classList.toggle('has-error', pesan !== '');
+            if (nama === 'bintang') {
+                ratingInputs.forEach((radio) => {
+                    if (pesan !== '') {
+                        radio.setAttribute('aria-invalid', 'true');
+                        radio.setAttribute('aria-describedby', 'bantuan-bintang err-bintang');
+                    } else {
+                        radio.removeAttribute('aria-invalid');
+                        radio.setAttribute('aria-describedby', 'bantuan-bintang');
+                    }
+                });
+                return;
+            }
             if (pesan !== '') {
                 input.setAttribute('aria-invalid', 'true');
                 input.setAttribute('aria-describedby', nama === 'isi' ? 'bantuan-isi err-isi' : 'err-nama');
@@ -286,6 +318,7 @@
 
         function bersihkanError() {
             aturErrorField('nama_pengulas', '');
+            aturErrorField('bintang', '');
             aturErrorField('isi', '');
             pesanErrorMedia('');
             pesanErrorForm('');
@@ -730,6 +763,7 @@
         function tampilkanErrorServer(errors) {
             bersihkanError();
             if (errors.nama_pengulas) aturErrorField('nama_pengulas', String(errors.nama_pengulas));
+            if (errors.bintang) aturErrorField('bintang', String(errors.bintang));
             if (errors.isi) aturErrorField('isi', String(errors.isi));
             if (errors.media) pesanErrorMedia(String(errors.media));
             if (errors.umum) pesanErrorForm(String(errors.umum));
@@ -753,6 +787,7 @@
                 const honeypot = form.querySelector('#situs_web');
                 if (token) data.append(token.name, token.value);
                 data.append('nama_pengulas', namaInput ? namaInput.value : '');
+                data.append('bintang', String(bintangTerpilih()));
                 data.append('isi', isi ? isi.value : '');
                 if (honeypot) data.append(honeypot.name, honeypot.value);
                 fotoItems.forEach((item) => {
@@ -814,6 +849,14 @@
         }
         if (namaInput) namaInput.addEventListener('input', () => aturErrorField('nama_pengulas', ''));
 
+        ratingInputs.forEach((input) => {
+            input.addEventListener('change', () => {
+                perbaruiRating();
+                aturErrorField('bintang', '');
+            });
+        });
+        perbaruiRating();
+
         fotoInput.addEventListener('change', () => {
             const files = Array.from(fotoInput.files || []);
             fotoInput.value = '';
@@ -833,15 +876,20 @@
 
         function validasiIsian() {
             aturErrorField('nama_pengulas', '');
+            aturErrorField('bintang', '');
             aturErrorField('isi', '');
             let pertama = null;
+            if (bintangTerpilih() < 1) {
+                aturErrorField('bintang', 'Pilih bintang dulu ya');
+                pertama = ratingInputs[0] || null;
+            }
             const nama = namaInput ? namaInput.value.trim() : '';
             if (nama === '') {
                 aturErrorField('nama_pengulas', 'Nama wajib diisi.');
-                pertama = namaInput;
+                if (!pertama) pertama = namaInput;
             } else if (nama.length > 100) {
                 aturErrorField('nama_pengulas', 'Nama maksimal 100 karakter.');
-                pertama = namaInput;
+                if (!pertama) pertama = namaInput;
             }
             const teksIsi = isi ? isi.value.trim() : '';
             const panjang = Array.from(teksIsi).length;
@@ -872,6 +920,46 @@
         });
 
         perbaruiKunciInput();
+    }
+
+    /* ---------------------------------------------------------------- */
+    /* Menu navigasi publik di layar kecil                              */
+    /* ---------------------------------------------------------------- */
+
+    function initSiteMenu() {
+        const toggle = document.querySelector('[data-site-menu-toggle]');
+        const panel = document.querySelector('[data-site-menu]');
+        if (!toggle || !panel) return;
+        const label = toggle.querySelector('[data-site-menu-label]');
+        const desktop = window.matchMedia('(min-width: 901px)');
+
+        function atur(terbuka, kembalikanFokus = false) {
+            const buka = terbuka && !desktop.matches;
+            panel.classList.toggle('is-open', buka);
+            toggle.setAttribute('aria-expanded', buka ? 'true' : 'false');
+            if (label) label.textContent = buka ? 'Tutup' : 'Menu';
+            if (!buka && kembalikanFokus) toggle.focus();
+        }
+
+        toggle.addEventListener('click', () => atur(toggle.getAttribute('aria-expanded') !== 'true'));
+        panel.querySelectorAll('a').forEach((tautan) => {
+            tautan.addEventListener('click', () => atur(false));
+        });
+        document.addEventListener('click', (event) => {
+            if (toggle.getAttribute('aria-expanded') !== 'true') return;
+            if (panel.contains(event.target) || toggle.contains(event.target)) return;
+            atur(false);
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+                atur(false, true);
+            }
+        });
+        const saatBerubah = () => {
+            if (desktop.matches) atur(false);
+        };
+        if (desktop.addEventListener) desktop.addEventListener('change', saatBerubah);
+        atur(false);
     }
 
     /* ---------------------------------------------------------------- */
@@ -1196,6 +1284,7 @@
         if (orderForm) initOrderForm(orderForm);
         const reviewForm = document.querySelector('[data-review-form]');
         if (reviewForm) initReviewForm(reviewForm);
+        initSiteMenu();
         initSidebar();
         initDeleteDialog();
         initPhotoPreview();

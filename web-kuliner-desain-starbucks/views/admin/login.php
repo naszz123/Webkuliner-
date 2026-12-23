@@ -23,5 +23,5 @@
         <button class="btn btn--primary btn--block" type="submit">Masuk</button>
     </form>
 
-    <a class="auth-back" href="<?= url('/') ?>">&larr; Kembali ke website</a>
+    <a class="btn btn--outline btn--block auth-back" href="<?= url('/') ?>"><?= icon('arrow-left') ?> Kembali ke website</a>
 </div>
